@@ -1,16 +1,57 @@
 "use client"; // Required for useState in Next.js App Router
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { showToast } from 'nextjs-toast-notify';
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            const res = await fetch('/api/auth/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ type: 'logout' })
+            });
+
+            const data = await res.json();
+            if (data.status != 200) {
+                showToast.error(data.error || 'Something went wrong', {
+                    duration: 3000,
+                    position: "bottom-right",
+                    transition: "bounceIn",
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+                    sound: true,
+                    progress: true
+                })
+            } else {
+                router.push('/');
+                showToast.success(data.message || 'Logout successfully!', {
+                    duration: 3000,
+                    position: "bottom-right",
+                    transition: "bounceIn",
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+                    sound: true,
+                    progress: true
+                })
+
+            }
+
+        } catch (error) {
+
+        }
+    }
 
     return (
-        <nav className="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <nav className="bg-white shadow border-b border-slate-100 sticky top-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between h-16 items-center">
-                    {/* Logo */}
-                    <div className="flex-shrink-0 flex items-center">
+                    <img className='h-10 ' src="./logo.png" alt="" />
+                    <div className="shrink-0 flex items-center">
                         <h1 className="text-xl font-bold text-indigo-600 tracking-tight">
                             My App
                         </h1>
@@ -22,9 +63,9 @@ export default function Navbar() {
                             <Link href="/" className="hover:text-indigo-600 transition-colors">Home</Link>
                             <Link href="/about" className="hover:text-indigo-600 transition-colors">About</Link>
                             <Link href="/contact" className="hover:text-indigo-600 transition-colors">Contact</Link>
-                            <Link href="/register" className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all">
-                                Get Started
-                            </Link>
+                            <button onClick={() => handleLogout()} className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all">
+                                Logout
+                            </button>
                         </ul>
                     </div>
 
@@ -53,9 +94,9 @@ export default function Navbar() {
                         <Link href="/" onClick={() => setIsOpen(false)}>Home</Link>
                         <Link href="/about" onClick={() => setIsOpen(false)}>About</Link>
                         <Link href="/contact" onClick={() => setIsOpen(false)}>Contact</Link>
-                        <Link href="/register" className="text-indigo-600 font-bold" onClick={() => setIsOpen(false)}>
-                            Get Started
-                        </Link>
+                        <button onClick={() => handleLogout()} className="bg-red-600 text-white px-4 py-2 w-1/4   rounded-lg hover:bg-red-700 transition-all">
+                            Logout
+                        </button>
                     </ul>
                 </div>
             )}
